@@ -476,6 +476,12 @@ const removeBudgetItem = async (id) => {
   await deleteDoc(docRef);
 };
 
+const removeMember = async (member) => {
+  if (!user.value) return;
+  const updatedList = members.value.filter((m) => m !== member);
+  await setDoc(membersDocRef.value, { list: updatedList }, { merge: true });
+};
+
 const settlement = computed(() => {
   const total = items.value.reduce((sum, item) => sum + item.amount, 0);
   const perPerson = total / (members.value.length || 1);
@@ -750,8 +756,18 @@ const getWeatherColor = (weather) => {
             </div>
             
             <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-              <div v-for="(m, idx) in members" :key="idx" class="shrink-0 bg-white border border-stone-200 px-3 py-1.5 rounded-full text-sm text-stone-600 font-medium shadow-sm">
-                {{ m }}
+              <div 
+                v-for="(m, idx) in members" 
+                :key="idx" 
+                class="shrink-0 bg-white border border-stone-200 px-3 py-1.5 rounded-full text-sm text-stone-600 font-medium shadow-sm flex items-center gap-2"
+              >
+                <span>{{ m }}</span>
+                <button 
+                  @click="removeMember(m)" 
+                  class="text-stone-400 hover:text-red-500 transition-colors"
+                >
+                  <Trash2 :size="14" />
+                </button>
               </div>
               <div v-if="isAddingMember" class="flex items-center gap-2">
                  <input 
